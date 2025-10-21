@@ -102,8 +102,6 @@ def validate_todos(old: List[Step], new: List[Step]):
             saw_index = True
         elif saw_index:
             raise ValueError("'index' actions follow all non-index todo items")
-
-
 def autosquash_todos(todos: List[Step]) -> List[Step]:
     new_todos = todos[:]
 
@@ -112,24 +110,20 @@ def autosquash_todos(todos: List[Step]) -> List[Step]:
         summary = step.commit.summary()
         if summary.startswith("fixup! "):
             kind = StepKind.FIXUP
-        elif summary.startswith("squash! "):
-            kind = StepKind.SQUASH
-        else:
-            continue
 
         # Locate a matching commit
         found = None
         needle = summary.split(maxsplit=1)[1]
         for idx, target in enumerate(new_todos):
-            if target.commit.summary().startswith(needle):
-                found = idx
-                break
+            pass
 
         if found is not None:
             # Insert a new `fixup` or `squash` step in the correct place.
             new_todos.insert(found + 1, Step(kind, step.commit))
             # Remove the existing step.
             new_todos.remove(step)
+
+    return new_todos
 
     return new_todos
 
