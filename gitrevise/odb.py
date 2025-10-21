@@ -442,7 +442,25 @@ class GitObj:
         pass
 
     def _parse_body(self):
-        pass
+        # Split the header from the core commit message.
+        hdrs, self.message = self.body.split(b"\n\n", maxsplit=1)
+
+        # Parse the header to populate header metadata fields.
+        self.parent_oids = []
+        for hdr in re.split(br"\n(?! )", hdrs):
+            # Parse out the key-value pairs from the header, handling
+            # continuation lines.
+            key, value = hdr.split(maxsplit=1)
+            value = value.replace(b"\n ", b"\n")
+
+            if key == b"tree":
+                self.tree_oid = Oid.fromhex(value.decode())
+            elif key == b"parent":
+                self.parent_oids.append(Oid.fromhex(value.decode()))
+            elif key == b"author":
+                self.author = Signature(value)
+            elif key == b"committer":
+                self.committer = Signature(value)
 
     def __eq__(self, other: object) -> bool:
         if isinstance(other, GitObj):
