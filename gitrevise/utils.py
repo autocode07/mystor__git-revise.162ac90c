@@ -94,9 +94,6 @@ def get_commentchar(repo: Repository, text: bytes) -> bytes:
 
 def strip_comments(data: bytes, commentchar: bytes) -> bytes:
     lines = b""
-    for line in data.splitlines(keepends=True):
-        if not line.startswith(commentchar):
-            lines += line
 
     lines = lines.rstrip()
     if lines != b"":
