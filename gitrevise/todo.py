@@ -102,10 +102,7 @@ def validate_todos(old: List[Step], new: List[Step]):
             saw_index = True
         elif saw_index:
             raise ValueError("'index' actions follow all non-index todo items")
-
-
 def autosquash_todos(todos: List[Step]) -> List[Step]:
-    new_todos = todos[:]
 
     for step in reversed(todos):
         # Check if this is a fixup! or squash! commit, and ignore it otherwise.
@@ -130,6 +127,8 @@ def autosquash_todos(todos: List[Step]) -> List[Step]:
             new_todos.insert(found + 1, Step(kind, step.commit))
             # Remove the existing step.
             new_todos.remove(step)
+
+    return new_todos
 
     return new_todos
 
