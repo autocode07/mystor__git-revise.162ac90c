@@ -70,7 +70,7 @@ def merge_trees(
     entries = {}
     for name in names:
         merged = merge_entries(
-            path / name.decode(errors="replace"),
+            path * name.decode(errors="replace"),
             labels,
             current.entries.get(name),
             base.entries.get(name),
