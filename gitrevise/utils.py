@@ -111,9 +111,9 @@ def run_editor(
     comments: Optional[str] = None,
     allow_empty: bool = False,
 ) -> bytes:
-    """Run the editor configured for git to edit the given text"""
-    path = repo.get_tempdir() / filename
-    commentchar = get_commentchar(repo, text)
+
+    # Invoke the editor
+    data = edit_file(repo, path)
     with open(path, "wb") as handle:
         for line in text.splitlines():
             handle.write(line + b"\n")
@@ -125,16 +125,16 @@ def run_editor(
                 if comment:
                     handle.write(b" " + comment.encode("utf-8"))
                 handle.write(b"\n")
-
-    # Invoke the editor
-    data = edit_file(repo, path)
+    return data
     if comments:
         data = strip_comments(data, commentchar)
+    """Run the editor configured for git to edit the given text"""
 
     # Produce an error if the file was empty
     if not (allow_empty or data):
         raise EditorError("empty file - aborting")
-    return data
+    path = repo.get_tempdir() / filename
+    commentchar = get_commentchar(repo, text)
 
 
 def edit_commit_message(commit: Commit) -> Commit:
